@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>E-commerce de Comida</title>
+  <link rel="stylesheet" href="assets/css/ecommerce.css" />
+</head>
+<body>
+  <header class="page-header">
+    <div class="container">
+      <h1>Panel E-commerce para Empresa de Comida</h1>
+      <p>Gestión diaria de ventas, costos, márgenes, precios y pedidos online.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="metrics-grid section" aria-label="Resumen diario">
+      <article class="card">
+        <div class="metric-label">Ventas del día</div>
+        <div class="metric-value" id="metricSales">$0.00</div>
+      </article>
+      <article class="card">
+        <div class="metric-label">Costos del día</div>
+        <div class="metric-value" id="metricCosts">$0.00</div>
+      </article>
+      <article class="card">
+        <div class="metric-label">Ganancia del día</div>
+        <div class="metric-value" id="metricProfit">$0.00</div>
+      </article>
+      <article class="card">
+        <div class="metric-label">Margen del día</div>
+        <div class="metric-value" id="metricMargin">0%</div>
+      </article>
+    </section>
+
+    <section class="grid-2 section" aria-label="Productos y ventas">
+      <article class="card">
+        <h2>1) Cargar producto, costos y precios</h2>
+        <form id="productForm">
+          <div class="field">
+            <label for="productName">Nombre del producto</label>
+            <input id="productName" type="text" required placeholder="Ej: Milanesa Napolitana" />
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="productCost">Costo unitario</label>
+              <input id="productCost" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <label for="productMargin">Margen objetivo (%)</label>
+              <input id="productMargin" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field">
+              <label>Precio sugerido de venta</label>
+              <input id="suggestedPrice" type="text" value="$0.00" readonly />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="productRetail">Precio minorista</label>
+              <input id="productRetail" type="number" min="0" step="0.01" placeholder="Opcional" />
+            </div>
+            <div class="field">
+              <label for="productWholesale">Precio mayorista</label>
+              <input id="productWholesale" type="number" min="0" step="0.01" placeholder="Opcional" />
+            </div>
+          </div>
+          <button type="submit">Guardar producto</button>
+        </form>
+        <small class="help">Si no cargas precios, el sistema calcula automáticamente con el margen.</small>
+      </article>
+
+      <article class="card">
+        <h2>2) Registro de ventas diarias</h2>
+        <form id="salesForm">
+          <div class="grid-3">
+            <div class="field">
+              <label for="saleDate">Fecha</label>
+              <input id="saleDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="saleProduct">Producto</label>
+              <select id="saleProduct" required></select>
+            </div>
+            <div class="field">
+              <label for="saleType">Tipo de cliente</label>
+              <select id="saleType">
+                <option value="minorista">Minorista</option>
+                <option value="mayorista">Mayorista</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="saleQty">Cantidad</label>
+            <input id="saleQty" type="number" min="1" step="1" value="1" required />
+          </div>
+          <button type="submit">Registrar venta</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="card section" aria-label="Tabla de productos">
+      <h3>Lista de productos y márgenes</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Producto</th>
+              <th>Costo</th>
+              <th>Margen</th>
+              <th>Precio sugerido</th>
+              <th>Minorista</th>
+              <th>Mayorista</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card section" aria-label="Ventas diarias">
+      <h3>Ventas por fecha</h3>
+      <div class="field date-filter">
+        <label for="summaryDate">Seleccionar fecha para análisis</label>
+        <input id="summaryDate" type="date" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Producto</th>
+              <th>Tipo</th>
+              <th>Cantidad</th>
+              <th>Costo unitario</th>
+              <th>Total vendido</th>
+              <th>Ganancia</th>
+              <th>Origen</th>
+            </tr>
+          </thead>
+          <tbody id="salesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid-2 section" aria-label="Pedidos online y carrito">
+      <article class="card">
+        <h2>5) Compras online</h2>
+        <div class="field buyer-filter">
+          <label for="onlineBuyerType">Cliente para precios</label>
+          <select id="onlineBuyerType">
+            <option value="minorista">Minorista</option>
+            <option value="mayorista">Mayorista</option>
+          </select>
+        </div>
+        <div id="catalogGrid" class="catalog-grid"></div>
+      </article>
+
+      <article class="card">
+        <h2>Pedido actual</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Tipo</th>
+                <th>Cant.</th>
+                <th>Precio</th>
+                <th>Total</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="cartBody"></tbody>
+          </table>
+        </div>
+        <p><strong>Total del carrito:</strong> <span id="cartTotal">$0.00</span></p>
+
+        <form id="checkoutForm">
+          <div class="field">
+            <label for="customerName">Nombre del cliente</label>
+            <input id="customerName" type="text" required />
+          </div>
+          <div class="field">
+            <label for="customerAddress">Dirección de entrega</label>
+            <textarea id="customerAddress" rows="2" required></textarea>
+          </div>
+          <div class="field">
+            <label for="customerNotes">Notas del pedido</label>
+            <textarea id="customerNotes" rows="2" placeholder="Sin cebolla, entrega después de las 21 hs..."></textarea>
+          </div>
+          <button type="submit">Confirmar compra online</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="card section" aria-label="Historial de pedidos online">
+      <h3>Pedidos online registrados</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fecha</th>
+              <th>Cliente</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card section" aria-label="Acciones y mensajes">
+      <div class="inline action-bar">
+        <p id="appMessage"></p>
+        <button id="resetData" class="secondary" type="button">Reiniciar todos los datos</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Sistema local para gestión comercial de comida · Datos guardados en este navegador.
+  </footer>
+
+  <script src="assets/js/ecommerce.js"></script>
+</body>
+</html>
